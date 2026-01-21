@@ -5,16 +5,56 @@ import '../controller/movie_controller.dart';
 
 class MovieAddScreen extends StatefulWidget {
   const MovieAddScreen({super.key});
-
-  @override
-  State<MovieAddScreen> createState() => _MovieAddScreenState();
-}
+  @override State<MovieAddScreen> createState() => _MovieAddScreenState(); }
 
 class _MovieAddScreenState extends State<MovieAddScreen> {
   final _formKey = GlobalKey<FormState>();
+
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _yearController = TextEditingController();
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descController.dispose();
+    _yearController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final year = int.tryParse(_yearController.text);
+    if (year == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("Invalid year")));
+      return;
+    }
+
+    final movie = MovieEntity(
+      id: DateTime.now().microsecondsSinceEpoch,
+      title: _titleController.text.trim(),
+      description: _descController.text.trim(),
+      year: year,
+    );
+
+    context.read<MovieController>().addMovie(movie);
+    Navigator.pop(context);
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String label,
+    TextInputType? keyboardType,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(labelText: label),
+      validator: (v) => v == null || v.isEmpty ? "Enter $label" : null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,39 +66,18 @@ class _MovieAddScreenState extends State<MovieAddScreen> {
           key: _formKey,
           child: Column(
             children: [
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(labelText: "Title"),
-                validator: (v) => v!.isEmpty ? "Enter title" : null,
-              ),
-              TextFormField(
-                controller: _descController,
-                decoration: const InputDecoration(labelText: "Description"),
-                validator: (v) => v!.isEmpty ? "Enter description" : null,
-              ),
-              TextFormField(
+              _buildField(controller: _titleController, label: "Title"),
+              _buildField(controller: _descController, label: "Description"),
+              _buildField(
                 controller: _yearController,
-                decoration: const InputDecoration(labelText: "Year"),
+                label: "Year",
                 keyboardType: TextInputType.number,
-                validator: (v) => v!.isEmpty ? "Enter year" : null,
               ),
               const SizedBox(height: 20),
-             ElevatedButton(
-  onPressed: () {
-    if (_formKey.currentState!.validate()) {
-      final movie = MovieEntity(
-        id: DateTime.now().microsecondsSinceEpoch,
-        title: _titleController.text,
-        description: _descController.text,
-        year: int.parse(_yearController.text),
-      );
-      // Provider арқылы Controller-ге қосу
-      Provider.of<MovieController>(context, listen: false).addMovie(movie);
-      Navigator.pop(context); // экраннан шығу
-    }
-  },
-  child: Text("Add Movie"),
-)
+              ElevatedButton(
+                onPressed: _submit,
+                child: const Text("Add Movie"),
+              ),
             ],
           ),
         ),

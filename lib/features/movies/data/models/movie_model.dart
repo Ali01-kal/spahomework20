@@ -1,10 +1,32 @@
-import 'package:spahomework/features/movies/domain/entity/movie_entity.dart';
+class MovieModel {
+  final int id;
+  final String title;
+  final String description;
+  final int year;
 
-class MovieModel extends MovieEntity {
   MovieModel({
-    required super.id,
-    required super.title,  
-    required super.year, 
-    required super.description,
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.year,
   });
+
+  // 👇 МІНЕ ОСЫ ЖЕТІСПЕЙ ЖАТҚАН БӨЛІК
+  factory MovieModel.fromJson(Map<String, dynamic> json) {
+    return MovieModel(
+      id: json['id'],
+      title: json['title'],
+      description: json['description'],
+      year: json['year'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'year': year,
+    };
+  }
 }

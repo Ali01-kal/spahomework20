@@ -14,10 +14,11 @@ class MovieDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(movie.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
+            Text("Title: ${movie.title}", style: TextStyle(fontSize: 20)),
+            SizedBox(height: 10),
             Text("Year: ${movie.year}"),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
+            Text("Description:"),
             Text(movie.description),
           ],
         ),

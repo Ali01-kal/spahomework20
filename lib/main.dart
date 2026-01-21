@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:spahomework/features/movies/data/sources/movie_sources.dart';
+import 'features/movies/data/sources/movie_sources.dart';
+import 'features/movies/data/sources/movie_remote_source.dart';
 import 'features/movies/data/repository_impl/movie_repository_impl.dart';
 import 'features/movies/presentation/controller/movie_controller.dart';
 import 'features/movies/presentation/screen/movie_list_screen.dart';
@@ -16,7 +17,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => MovieController(
-        MovieRepositoryImpl(MovieLocalSourceImpl()),
+        // 👇 local + remote беріліп тұр
+        MovieRepositoryImpl(
+          MovieLocalSourceImpl(),
+          MovieRemoteSource(),
+        ),
       ),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
